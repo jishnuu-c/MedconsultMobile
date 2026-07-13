@@ -10,6 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/providers.dart';
 import '../../providers/chat_provider.dart';
 import '../../providers/doctor_provider.dart';
+import '../../core/untils/image_untils.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String consultationId;
@@ -406,9 +407,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       // an attachment, so any message sent with type 'IMAGE'
                       // never rendered its content at all. Now both are handled.
                       final isAttachment = type == 'FILE' || type == 'IMAGE';
+                      final rawFileUrl = msg['fileUrl'] as String?;
+                      final resolvedFileUrl = resolveFileUrl(rawFileUrl) ?? '';
                       final isImage = _isImageFile(
                         msg['fileName'],
-                        msg['fileUrl'],
+                        resolvedFileUrl,
                       );
 
                       return Align(
@@ -442,8 +445,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               if (isAttachment) ...[
                                 GestureDetector(
                                   onTap: () {
-                                    if (msg['fileUrl'] != null) {
-                                      _openFileUrl(msg['fileUrl']);
+                                    if (resolvedFileUrl.isNotEmpty) {
+                                      _openFileUrl(resolvedFileUrl);
                                     }
                                   },
                                   child: isImage
@@ -452,7 +455,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                             8,
                                           ),
                                           child: Image.network(
-                                            msg['fileUrl'] ?? '',
+                                            resolvedFileUrl,
                                             fit: BoxFit.cover,
                                             loadingBuilder:
                                                 (context, child, progress) {

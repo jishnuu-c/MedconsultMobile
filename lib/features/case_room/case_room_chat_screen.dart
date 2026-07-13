@@ -7,6 +7,7 @@ import '../../core/widgets/loading_widget.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/providers.dart';
 import '../../providers/case_room_provider.dart';
+import '../../core/untils/image_untils.dart';
 
 class CaseRoomChatScreen extends ConsumerStatefulWidget {
   final String consultationId;
@@ -169,7 +170,10 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                           color: AppColors.primary,
                         ),
                         onTap: () {
-                          if (url.isNotEmpty) _openFileUrl(url);
+                          if (url.isNotEmpty) {
+                            final resolved = resolveFileUrl(url) ?? url;
+                            _openFileUrl(resolved);
+                          }
                         },
                       );
                     },
@@ -251,6 +255,7 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                       final msg = caseState.messages[index];
                       final isSelf = msg['senderId'] == authState.user?.id;
                       final content = (msg['content'] ?? '').toString();
+                      final resolvedUrl = resolveFileUrl(content) ?? content;
 
                       // FIX: the case-room backend only reliably returns
                       // `content` (messageType/fileUrl/fileName do not
@@ -258,8 +263,8 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                       // to the file's URL itself, so we detect image/document
                       // straight from that URL string — same approach the
                       // working Angular client uses.
-                      final isImage = _isImageContent(content);
-                      final isDocument = _isDocumentContent(content);
+                      final isImage = _isImageContent(resolvedUrl);
+                      final isDocument = _isDocumentContent(resolvedUrl);
 
                       return Align(
                         alignment: isSelf
@@ -291,11 +296,11 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                             children: [
                               if (isImage) ...[
                                 GestureDetector(
-                                  onTap: () => _openFileUrl(content),
+                                  onTap: () => _openFileUrl(resolvedUrl),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
-                                      content,
+                                      resolvedUrl,
                                       fit: BoxFit.cover,
                                       loadingBuilder:
                                           (context, child, progress) {
@@ -325,7 +330,7 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                                 ),
                               ] else if (isDocument) ...[
                                 GestureDetector(
-                                  onTap: () => _openFileUrl(content),
+                                  onTap: () => _openFileUrl(resolvedUrl),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -336,7 +341,7 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          content.split('/').last,
+                                          resolvedUrl.split('/').last.split('?').first,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             decoration:

@@ -48,3 +48,33 @@ String? resolveProfilePhotoUrl(String? rawPhoto) {
   final path = photo.startsWith('/') ? photo : '/$photo';
   return '${ApiClient.baseUrl}$path';
 }
+
+/// Resolves a possibly-relative or wrong-host file/image path coming from the
+/// backend into a full, usable URL.
+String? resolveFileUrl(String? rawUrl) {
+  if (rawUrl == null || rawUrl.trim().isEmpty) return null;
+
+  final url = rawUrl.trim();
+
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    final uri = Uri.tryParse(url);
+    final baseUri = Uri.tryParse(ApiClient.baseUrl);
+    if (uri != null &&
+        baseUri != null &&
+        (uri.host == 'localhost' || uri.host == '127.0.0.1') &&
+        uri.host != baseUri.host) {
+      return uri
+          .replace(
+            host: baseUri.host,
+            port: baseUri.hasPort ? baseUri.port : uri.port,
+          )
+          .toString();
+    }
+    return url;
+  }
+
+  // Relative path from backend
+  final path = url.startsWith('/') ? url : '/$url';
+  return '${ApiClient.baseUrl}$path';
+}
+
