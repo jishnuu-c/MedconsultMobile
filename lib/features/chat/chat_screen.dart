@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/theme.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/custom_text_field.dart';
+import '../../core/widgets/zoomable_image_viewer.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/providers.dart';
 import '../../providers/chat_provider.dart';
@@ -23,6 +24,7 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
+  final _messageFocusNode = FocusNode();
 
   // Case room form inputs
   final _caseTitleController = TextEditingController();
@@ -36,6 +38,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    _messageFocusNode.addListener(() {
+      if (_messageFocusNode.hasFocus) {
+        Future.delayed(const Duration(milliseconds: 300), _scrollToBottom);
+      }
+    });
     Future.microtask(() async {
       final token = ref.read(authProvider).user?.id != null
           ? await ref.read(secureStorageProvider).getToken()
@@ -59,6 +66,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void dispose() {
     _messageController.dispose();
     _scrollController.dispose();
+    _messageFocusNode.dispose();
     _caseTitleController.dispose();
     _caseDescController.dispose();
     super.dispose();
@@ -305,36 +313,57 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          isDoctor
-              ? 'Patient: ${consultation?['appointment']?['patient']?['user']?['fullName'] ?? "Loading..."}'
-              : 'Dr. ${consultation?['appointment']?['doctor']?['name'] ?? "Loading..."}',
-        ),
-        actions: [
-          if (isDoctor && consultation != null) ...[
-            IconButton(
-              icon: const Icon(
-                Icons.create_new_folder_rounded,
-                color: AppColors.primary,
-              ),
-              tooltip: 'Create Case Room',
-              onPressed: () => _showCreateCaseRoomDialog(consultation),
-            ),
-            IconButton(
-              icon: const Icon(
-                Icons.description_rounded,
-                color: AppColors.primary,
-              ),
-              tooltip: 'Prescription Form',
-              onPressed: () =>
-                  context.push('/layout/prescription/${widget.consultationId}'),
-            ),
-          ],
-        ],
-      ),
       body: Column(
         children: [
+          // Header (replaces the old AppBar) — keeps the title and the
+          // Create Case Room / Prescription Form actions that used to
+          // live in appBar.actions, so no functionality is lost.
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  Expanded(
+                    child: Text(
+                      isDoctor
+                          ? 'Patient: ${consultation?['appointment']?['patient']?['user']?['fullName'] ?? "Loading..."}'
+                          : 'Dr. ${consultation?['appointment']?['doctor']?['name'] ?? "Loading..."}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (isDoctor && consultation != null) ...[
+                    IconButton(
+                      icon: const Icon(
+                        Icons.create_new_folder_rounded,
+                        color: AppColors.primary,
+                      ),
+                      tooltip: 'Create Case Room',
+                      onPressed: () => _showCreateCaseRoomDialog(consultation),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.description_rounded,
+                        color: AppColors.primary,
+                      ),
+                      tooltip: 'Prescription Form',
+                      onPressed: () => context.push(
+                        '/layout/prescription/${widget.consultationId}',
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
           // Consultation info banner (Vitals overview, age, gender)
           if (consultation != null)
             Container(
@@ -396,6 +425,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     itemBuilder: (context, index) {
                       final msg = chatState.messages[index];
                       final isSelf = msg['senderId'] == authState.user?.id;
+                      // Sender's display name — backend payload shapes vary
+                      // (flat field vs nested sender/user object), so fall
+                      // back through the likely keys. Adjust the keys below
+                      // if your backend uses a different field name.
+                      final senderName =
+                          (msg['senderName'] ??
+                                  msg['senderFullName'] ??
+                                  msg['sender']?['fullName'] ??
+                                  msg['sender']?['user']?['fullName'] ??
+                                  'Unknown')
+                              .toString();
                       // FIX: normalize to uppercase so casing differences from
                       // the backend (e.g. "file"/"File") don't break matching.
                       final type = (msg['messageType'] ?? 'TEXT')
@@ -425,9 +465,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             maxWidth: MediaQuery.of(context).size.width * 0.75,
                           ),
                           decoration: BoxDecoration(
-                            color: isSelf
-                                ? AppColors.primary
-                                : Colors.grey[200],
+                            gradient: isSelf
+                                ? const LinearGradient(
+                                    colors: [
+                                      AppColors.primary,
+                                      AppColors.primaryDark,
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  )
+                                : null,
+                            color: isSelf ? null : AppColors.surface,
+                            border: isSelf
+                                ? null
+                                : Border.all(color: AppColors.border, width: 1),
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(16),
                               topRight: const Radius.circular(16),
@@ -438,15 +489,41 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                   ? Radius.zero
                                   : const Radius.circular(16),
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.015),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (!isSelf)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(
+                                    senderName,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
                               if (isAttachment) ...[
                                 GestureDetector(
                                   onTap: () {
                                     if (resolvedFileUrl.isNotEmpty) {
-                                      _openFileUrl(resolvedFileUrl);
+                                      if (isImage) {
+                                        openZoomableImage(
+                                          context,
+                                          resolvedFileUrl,
+                                        );
+                                      } else {
+                                        _openFileUrl(resolvedFileUrl);
+                                      }
                                     }
                                   },
                                   child: isImage
@@ -473,14 +550,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                   );
                                                 },
                                             errorBuilder: (_, __, ___) => Row(
+                                              mainAxisSize: MainAxisSize.min,
                                               children: const [
                                                 Icon(
                                                   Icons
                                                       .image_not_supported_outlined,
                                                 ),
                                                 SizedBox(width: 6),
-                                                Text(
-                                                  'Image link expired/broken',
+                                                Flexible(
+                                                  child: Text(
+                                                    'Image link expired/broken',
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    maxLines: 2,
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -583,16 +666,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         onPressed: _selectFile,
                       ),
                       Expanded(
-                        child: TextField(
-                          controller: _messageController,
-                          decoration: const InputDecoration(
-                            hintText: 'Type your message...',
-                            fillColor: Colors.transparent,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 2,
                           ),
-                          maxLines: null,
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: AppColors.border,
+                              width: 1,
+                            ),
+                          ),
+                          child: TextField(
+                            controller: _messageController,
+                            focusNode: _messageFocusNode,
+                            decoration: const InputDecoration(
+                              hintText: 'Type your message...',
+                              fillColor: Colors.transparent,
+                              filled: false,
+                              contentPadding: EdgeInsets.symmetric(vertical: 8),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                            ),
+                            maxLines: 5,
+                            minLines: 1,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                         ),
                       ),
                       IconButton(

@@ -74,190 +74,223 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Get Started',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFF0FDF4), AppColors.background],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Form(
+                key: _formKey,
+                child: Container(
+                  padding: const EdgeInsets.all(28.0),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withOpacity(0.06),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Create your credentials to join MedConsult',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  // First Name
-                  CustomTextField(
-                    controller: _firstNameController,
-                    labelText: 'First Name *',
-                    placeholder: 'John',
-                    prefixIcon: Icons.person_outline_rounded,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'First name is required';
-                      }
-                      if (value.length < 3) {
-                        return 'Must be at least 3 characters';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  
-                  // Last Name
-                  CustomTextField(
-                    controller: _lastNameController,
-                    labelText: 'Last Name',
-                    placeholder: 'Doe',
-                    prefixIcon: Icons.person_outline_rounded,
-                  ),
-                  const SizedBox(height: 16),
-                  
-                  // Email
-                  CustomTextField(
-                    controller: _emailController,
-                    labelText: 'Email Address *',
-                    placeholder: 'john.doe@example.com',
-                    prefixIcon: Icons.mail_outline_rounded,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Email is required';
-                      }
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                        return 'Enter a valid email address';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  
-                  // Password
-                  CustomTextField(
-                    controller: _passwordController,
-                    labelText: 'Password *',
-                    placeholder: 'Minimum 6 characters',
-                    prefixIcon: Icons.lock_outline_rounded,
-                    isPassword: true,
-                    onChanged: _calculatePasswordStrength,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Password is required';
-                      }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  
-                  // Password strength indicator matching Angular
-                  if (_passwordController.text.isNotEmpty) ...[
-                    Row(
-                      children: List.generate(3, (index) {
-                        Color indicatorColor = Colors.grey;
-                        if (index < _passwordStrength) {
-                          if (_passwordStrength == 1) indicatorColor = AppColors.error;
-                          if (_passwordStrength == 2) indicatorColor = AppColors.warning;
-                          if (_passwordStrength == 3) indicatorColor = AppColors.success;
-                        }
-                        return Expanded(
-                          child: Container(
-                            height: 4,
-                            margin: const EdgeInsets.symmetric(horizontal: 2.0),
-                            decoration: BoxDecoration(
-                              color: indicatorColor,
-                              borderRadius: BorderRadius.circular(2),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Get Started',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Create your credentials to join MedConsult',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      
+                      // First Name
+                      CustomTextField(
+                        controller: _firstNameController,
+                        labelText: 'First Name *',
+                        placeholder: 'John',
+                        prefixIcon: Icons.person_outline_rounded,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'First name is required';
+                          }
+                          if (value.length < 3) {
+                            return 'Must be at least 3 characters';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      
+                      // Last Name
+                      CustomTextField(
+                        controller: _lastNameController,
+                        labelText: 'Last Name',
+                        placeholder: 'Doe',
+                        prefixIcon: Icons.person_outline_rounded,
+                      ),
+                      const SizedBox(height: 16),
+                      
+                      // Email
+                      CustomTextField(
+                        controller: _emailController,
+                        labelText: 'Email Address *',
+                        placeholder: 'john.doe@example.com',
+                        prefixIcon: Icons.mail_outline_rounded,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Email is required';
+                          }
+                          if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                            return 'Enter a valid email address';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      
+                      // Password
+                      CustomTextField(
+                        controller: _passwordController,
+                        labelText: 'Password *',
+                        placeholder: 'Minimum 6 characters',
+                        prefixIcon: Icons.lock_outline_rounded,
+                        isPassword: true,
+                        onChanged: _calculatePasswordStrength,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Password is required';
+                          }
+                          if (value.length < 6) {
+                            return 'Password must be at least 6 characters';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      
+                      // Password strength indicator matching Angular
+                      if (_passwordController.text.isNotEmpty) ...[
+                        Row(
+                          children: List.generate(3, (index) {
+                            Color indicatorColor = Colors.grey;
+                            if (index < _passwordStrength) {
+                              if (_passwordStrength == 1) indicatorColor = AppColors.error;
+                              if (_passwordStrength == 2) indicatorColor = AppColors.warning;
+                              if (_passwordStrength == 3) indicatorColor = AppColors.success;
+                            }
+                            return Expanded(
+                              child: Container(
+                                height: 4,
+                                margin: const EdgeInsets.symmetric(horizontal: 2.0),
+                                decoration: BoxDecoration(
+                                  color: indicatorColor,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      
+                      // Confirm Password
+                      CustomTextField(
+                        controller: _confirmPasswordController,
+                        labelText: 'Confirm Password *',
+                        placeholder: 'Re-enter your password',
+                        prefixIcon: Icons.lock_outline_rounded,
+                        isPassword: true,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please confirm your password';
+                          }
+                          if (value != _passwordController.text) {
+                            return 'Passwords do not match';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                      
+                      if (authState.errorMessage != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.error.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  authState.errorMessage!,
+                                  style: const TextStyle(color: AppColors.error, fontSize: 13),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                      
+                      CustomButton(
+                        text: 'Create Account',
+                        isLoading: authState.isLoading,
+                        onPressed: _onRegister,
+                      ),
+                      const SizedBox(height: 24),
+                      
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'Already have an account? ',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13,
                             ),
                           ),
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  
-                  // Confirm Password
-                  CustomTextField(
-                    controller: _confirmPasswordController,
-                    labelText: 'Confirm Password *',
-                    placeholder: 'Re-enter your password',
-                    prefixIcon: Icons.lock_outline_rounded,
-                    isPassword: true,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please confirm your password';
-                      }
-                      if (value != _passwordController.text) {
-                        return 'Passwords do not match';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  if (authState.errorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.error.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              authState.errorMessage!,
-                              style: const TextStyle(color: AppColors.error, fontSize: 13),
+                          GestureDetector(
+                            onTap: () => context.pop(),
+                            child: const Text(
+                              'Sign In',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                  
-                  CustomButton(
-                    text: 'Create Account',
-                    isLoading: authState.isLoading,
-                    onPressed: _onRegister,
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Already have an account? ',
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                      GestureDetector(
-                        onTap: () => context.pop(),
-                        child: const Text(
-                          'Sign In',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

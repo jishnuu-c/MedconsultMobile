@@ -68,70 +68,127 @@ class _ConsultationListScreenState
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Chat Conversations')),
-      body: apptState.isLoading
-          ? const LoadingWidget(message: 'Loading Chat Rooms...')
-          : confirmed.isEmpty
-          ? const EmptyStateWidget(
-              title: 'No Active Chats',
-              description:
-                  'Only confirmed appointments have active chat rooms.',
-              icon: Icons.chat_bubble_outline_rounded,
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(24),
-              itemCount: confirmed.length,
-              itemBuilder: (context, index) {
-                final appt = confirmed[index];
-                final consultationId =
-                    appt['consultationId']?.toString() ??
-                    appt['appointmentId']?.toString() ??
-                    '';
-
-                final peerName = isDoctor
-                    ? _extractPatientName(appt['patient'])
-                    : 'Dr. ${appt['doctor']?['name'] ?? "Doctor"}';
-
-                final peerSpec = isDoctor
-                    ? 'Patient Account'
-                    : (appt['doctor']?['specialization'] ?? 'Primary Care');
-
-                final date = DateTime.tryParse(appt['scheduledAt'] ?? '');
-                final timeStr = date != null
-                    ? DateFormat('hh:mm a • MMM d').format(date)
-                    : 'N/A';
-
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  child: ListTile(
-                    onTap: () {
-                      if (consultationId.isNotEmpty) {
-                        context.push('/layout/chat/$consultationId');
-                      }
-                    },
-                    leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withOpacity(0.1),
-                      child: Text(
-                        _getInitials(peerName),
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    title: Text(
-                      peerName,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text('$peerSpec • $timeStr'),
-                    trailing: const Icon(
-                      Icons.chat_bubble_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                );
-              },
+      body: Column(
+        children: [
+          // Title (replaces the old AppBar) — this screen stays inside
+          // the ShellRoute for bottom-nav; MedConsult AppBar already
+          // shows above from LayoutWrapper.
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Chat Conversations',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              ),
             ),
+          ),
+          Expanded(
+            child: apptState.isLoading
+                ? const LoadingWidget(message: 'Loading Chat Rooms...')
+                : confirmed.isEmpty
+                ? const EmptyStateWidget(
+                    title: 'No Active Chats',
+                    description:
+                        'Only confirmed appointments have active chat rooms.',
+                    icon: Icons.chat_bubble_outline_rounded,
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(24),
+                    itemCount: confirmed.length,
+                    itemBuilder: (context, index) {
+                      final appt = confirmed[index];
+                      final consultationId =
+                          appt['consultationId']?.toString() ??
+                          appt['appointmentId']?.toString() ??
+                          '';
+
+                      final peerName = isDoctor
+                          ? _extractPatientName(appt['patient'])
+                          : 'Dr. ${appt['doctor']?['name'] ?? "Doctor"}';
+
+                      final peerSpec = isDoctor
+                          ? 'Patient Account'
+                          : (appt['doctor']?['specialization'] ??
+                                'Primary Care');
+
+                      final date = DateTime.tryParse(appt['scheduledAt'] ?? '');
+                      final timeStr = date != null
+                          ? DateFormat('hh:mm a • MMM d').format(date)
+                          : 'N/A';
+
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.border, width: 1),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.textPrimary.withOpacity(0.02),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          onTap: () {
+                            if (consultationId.isNotEmpty) {
+                              context.push('/layout/chat/$consultationId');
+                            }
+                          },
+                          leading: CircleAvatar(
+                            radius: 24,
+                            backgroundColor: AppColors.primary.withOpacity(0.1),
+                            child: Text(
+                              _getInitials(peerName),
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            peerName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                              fontSize: 15,
+                            ),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              '$peerSpec • $timeStr',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          trailing: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.08),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.chat_bubble_rounded,
+                              color: AppColors.primary,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

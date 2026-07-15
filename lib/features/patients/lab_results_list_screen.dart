@@ -9,8 +9,21 @@ import '../../providers/lab_provider.dart';
 
 class LabResultsListScreen extends ConsumerStatefulWidget {
   final String patientId;
-  const LabResultsListScreen({Key? key, required this.patientId})
-    : super(key: key);
+  // Whether the back arrow should be shown. Only relevant when showAppBar
+  // is true.
+  final bool showBackButton;
+  // Whether to render this screen's own AppBar at all. Set to false when
+  // embedded inside ShellRoute/LayoutWrapper (e.g. patient's landing view),
+  // which already provides the global "MedConsult" AppBar — avoids a
+  // duplicate/nested appbar. Defaults to true for the standalone
+  // drill-down usage (doctor tapping into a specific patient's results).
+  final bool showAppBar;
+  const LabResultsListScreen({
+    Key? key,
+    required this.patientId,
+    this.showBackButton = true,
+    this.showAppBar = true,
+  }) : super(key: key);
 
   @override
   ConsumerState<LabResultsListScreen> createState() =>
@@ -230,13 +243,16 @@ class _LabResultsListScreenState extends ConsumerState<LabResultsListScreen> {
                                 fontSize: 13,
                               ),
                             ),
-                            Text(
-                              fullDetails.labStatus!,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: fullDetails.labStatus == 'NORMAL'
-                                    ? AppColors.success
-                                    : AppColors.error,
+                            Expanded(
+                              child: Text(
+                                fullDetails.labStatus!,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: fullDetails.labStatus == 'NORMAL'
+                                      ? AppColors.success
+                                      : AppColors.error,
+                                ),
                               ),
                             ),
                           ],
@@ -367,19 +383,29 @@ class _LabResultsListScreenState extends ConsumerState<LabResultsListScreen> {
     final isDoctor = userRole.toUpperCase() == 'DOCTOR';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lab Diagnostic Reports'),
-        actions: [
-          if (!isDoctor)
-            IconButton(
-              icon: const Icon(
-                Icons.add_chart_rounded,
-                color: AppColors.primary,
-              ),
+      appBar: widget.showAppBar
+          ? AppBar(
+              title: const Text('Lab Diagnostic Reports'),
+              automaticallyImplyLeading: widget.showBackButton,
+              actions: [
+                if (!isDoctor)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.add_chart_rounded,
+                      color: AppColors.primary,
+                    ),
+                    onPressed: () => context.push('/layout/add-lab-result'),
+                  ),
+              ],
+            )
+          : null,
+      floatingActionButton: (!widget.showAppBar && !isDoctor)
+          ? FloatingActionButton.extended(
               onPressed: () => context.push('/layout/add-lab-result'),
-            ),
-        ],
-      ),
+              icon: const Icon(Icons.add_chart_rounded),
+              label: const Text('Add Report'),
+            )
+          : null,
       body: labState.isLoading
           ? const LoadingWidget(message: 'Loading Lab Diagnostic Reports...')
           : labState.labResults.isEmpty

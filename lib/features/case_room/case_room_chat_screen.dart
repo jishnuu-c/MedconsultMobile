@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/theme.dart';
 import '../../core/widgets/loading_widget.dart';
+import '../../core/widgets/zoomable_image_viewer.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/providers.dart';
 import '../../providers/case_room_provider.dart';
@@ -25,11 +26,17 @@ class CaseRoomChatScreen extends ConsumerStatefulWidget {
 class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
+  final _messageFocusNode = FocusNode();
   PlatformFile? _attachedFile;
 
   @override
   void initState() {
     super.initState();
+    _messageFocusNode.addListener(() {
+      if (_messageFocusNode.hasFocus) {
+        Future.delayed(const Duration(milliseconds: 300), _scrollToBottom);
+      }
+    });
     Future.microtask(() async {
       final token = ref.read(authProvider).user?.id != null
           ? await ref.read(secureStorageProvider).getToken()
@@ -48,6 +55,7 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
   void dispose() {
     _messageController.dispose();
     _scrollController.dispose();
+    _messageFocusNode.dispose();
     super.dispose();
   }
 
@@ -125,61 +133,69 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
     final state = ref.read(caseRoomProvider);
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
         return Padding(
           padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Shared Case Files',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              if (state.files.isEmpty)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24.0),
-                    child: Text(
-                      'No files shared in this case study yet',
-                      style: TextStyle(color: AppColors.textSecondary),
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.7,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Shared Case Files',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                if (state.files.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24.0),
+                      child: Text(
+                        'No files shared in this case study yet',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: state.files.length,
+                      itemBuilder: (context, index) {
+                        final file = state.files[index];
+                        final name = file['fileName'] ?? 'Document File';
+                        final url = file['fileUrl'] ?? '';
+
+                        return ListTile(
+                          leading: const Icon(
+                            Icons.insert_drive_file_rounded,
+                            color: AppColors.primary,
+                          ),
+                          title: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(
+                            Icons.download_rounded,
+                            color: AppColors.primary,
+                          ),
+                          onTap: () {
+                            if (url.isNotEmpty) {
+                              final resolved = resolveFileUrl(url) ?? url;
+                              _openFileUrl(resolved);
+                            }
+                          },
+                        );
+                      },
                     ),
                   ),
-                )
-              else
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: state.files.length,
-                    itemBuilder: (context, index) {
-                      final file = state.files[index];
-                      final name = file['fileName'] ?? 'Document File';
-                      final url = file['fileUrl'] ?? '';
-
-                      return ListTile(
-                        leading: const Icon(
-                          Icons.insert_drive_file_rounded,
-                          color: AppColors.primary,
-                        ),
-                        title: Text(name),
-                        trailing: const Icon(
-                          Icons.download_rounded,
-                          color: AppColors.primary,
-                        ),
-                        onTap: () {
-                          if (url.isNotEmpty) {
-                            final resolved = resolveFileUrl(url) ?? url;
-                            _openFileUrl(resolved);
-                          }
-                        },
-                      );
-                    },
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -254,6 +270,10 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                     itemBuilder: (context, index) {
                       final msg = caseState.messages[index];
                       final isSelf = msg['senderId'] == authState.user?.id;
+                      // Sender's display name — matches the Angular client
+                      // exactly: backend sends it as `doctorName`.
+                      final senderName = (msg['doctorName'] ?? 'Colleague')
+                          .toString();
                       final content = (msg['content'] ?? '').toString();
                       final resolvedUrl = resolveFileUrl(content) ?? content;
 
@@ -277,9 +297,20 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                             maxWidth: MediaQuery.of(context).size.width * 0.75,
                           ),
                           decoration: BoxDecoration(
-                            color: isSelf
-                                ? AppColors.primary
-                                : Colors.grey[200],
+                            gradient: isSelf
+                                ? const LinearGradient(
+                                    colors: [
+                                      AppColors.primary,
+                                      AppColors.primaryDark,
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  )
+                                : null,
+                            color: isSelf ? null : AppColors.surface,
+                            border: isSelf
+                                ? null
+                                : Border.all(color: AppColors.border, width: 1),
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(16),
                               topRight: const Radius.circular(16),
@@ -290,13 +321,33 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                                   ? Radius.zero
                                   : const Radius.circular(16),
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.015),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (!isSelf)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(
+                                    senderName,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
                               if (isImage) ...[
                                 GestureDetector(
-                                  onTap: () => _openFileUrl(resolvedUrl),
+                                  onTap: () =>
+                                      openZoomableImage(context, resolvedUrl),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
@@ -317,12 +368,19 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                                             );
                                           },
                                       errorBuilder: (_, __, ___) => Row(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: const [
                                           Icon(
                                             Icons.image_not_supported_outlined,
                                           ),
                                           SizedBox(width: 6),
-                                          Text('Image expired/broken'),
+                                          Flexible(
+                                            child: Text(
+                                              'Image expired/broken',
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 2,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -341,7 +399,11 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          resolvedUrl.split('/').last.split('?').first,
+                                          resolvedUrl
+                                              .split('/')
+                                              .last
+                                              .split('?')
+                                              .first,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             decoration:
@@ -424,16 +486,38 @@ class _CaseRoomChatScreenState extends ConsumerState<CaseRoomChatScreen> {
                         onPressed: _selectFile,
                       ),
                       Expanded(
-                        child: TextField(
-                          controller: _messageController,
-                          decoration: const InputDecoration(
-                            hintText: 'Type diagnostic feedback...',
-                            fillColor: Colors.transparent,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 2,
                           ),
-                          maxLines: null,
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: AppColors.border,
+                              width: 1,
+                            ),
+                          ),
+                          child: TextField(
+                            controller: _messageController,
+                            focusNode: _messageFocusNode,
+                            decoration: const InputDecoration(
+                              hintText: 'Type diagnostic feedback...',
+                              fillColor: Colors.transparent,
+                              filled: false,
+                              contentPadding: EdgeInsets.symmetric(vertical: 8),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                            ),
+                            maxLines: 5,
+                            minLines: 1,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                         ),
                       ),
                       IconButton(

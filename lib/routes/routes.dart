@@ -81,10 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
@@ -97,8 +94,80 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/dr-register',
         builder: (context, state) => const DoctorRegisterScreen(),
       ),
-      
-      // Shell layout subroutes
+
+      // Drill-down / detail pages — these have their OWN AppBar with a
+      // back arrow already built in. Kept OUTSIDE ShellRoute so
+      // LayoutWrapper's "MedConsult" AppBar + drawer doesn't also stack
+      // on top of them (that was causing a double appbar).
+      GoRoute(
+        path: '/layout/chat/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return ChatScreen(consultationId: id);
+        },
+      ),
+      GoRoute(
+        path: '/layout/drprofile/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return DoctorProfileScreen(doctorId: id);
+        },
+      ),
+      GoRoute(
+        path: '/layout/schedule/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return BookingScheduleScreen(doctorId: id);
+        },
+      ),
+      GoRoute(
+        path: '/layout/add-vitals',
+        builder: (context, state) => const VitalsRecordScreen(),
+      ),
+      GoRoute(
+        path: '/layout/edit-vitals/:vitalId',
+        builder: (context, state) {
+          final id = state.pathParameters['vitalId'] ?? '';
+          return VitalsRecordScreen(vitalId: id);
+        },
+      ),
+      GoRoute(
+        path: '/layout/add-lab-result',
+        builder: (context, state) => const LabResultFormScreen(),
+      ),
+      GoRoute(
+        path: '/layout/all-lab-results/:patientId',
+        builder: (context, state) {
+          final id = state.pathParameters['patientId'] ?? '';
+          return LabResultsListScreen(patientId: id);
+        },
+      ),
+      GoRoute(
+        path: '/layout/add-schedule',
+        builder: (context, state) => const AddScheduleScreen(),
+      ),
+      GoRoute(
+        path: '/layout/prescription/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return PrescriptionFormScreen(consultationId: id);
+        },
+      ),
+      GoRoute(
+        path: '/layout/case-discussion/:consultationId/:caseId',
+        builder: (context, state) {
+          final consultationId = state.pathParameters['consultationId'] ?? '';
+          final caseId = state.pathParameters['caseId'] ?? '';
+          return CaseRoomChatScreen(
+            consultationId: consultationId,
+            caseId: caseId,
+          );
+        },
+      ),
+
+      // Shell layout subroutes — ONLY the pages reachable directly from the
+      // drawer/bottom-nav stay here. These rely on LayoutWrapper's
+      // "MedConsult" AppBar + drawer and should never show a back arrow.
       ShellRoute(
         builder: (context, state, child) {
           return LayoutWrapper(child: child);
@@ -109,29 +178,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
-            path: '/layout/chat/:id',
-            builder: (context, state) {
-              final id = state.pathParameters['id'] ?? '';
-              return ChatScreen(consultationId: id);
-            },
-          ),
-          GoRoute(
             path: '/layout/doctors',
             builder: (context, state) => const DoctorListScreen(),
-          ),
-          GoRoute(
-            path: '/layout/drprofile/:id',
-            builder: (context, state) {
-              final id = state.pathParameters['id'] ?? '';
-              return DoctorProfileScreen(doctorId: id);
-            },
-          ),
-          GoRoute(
-            path: '/layout/schedule/:id',
-            builder: (context, state) {
-              final id = state.pathParameters['id'] ?? '';
-              return BookingScheduleScreen(doctorId: id);
-            },
           ),
           GoRoute(
             path: '/layout/settings',
@@ -142,30 +190,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const VitalsDetailScreen(),
           ),
           GoRoute(
-            path: '/layout/add-vitals',
-            builder: (context, state) => const VitalsRecordScreen(),
-          ),
-          GoRoute(
-            path: '/layout/edit-vitals/:vitalId',
-            builder: (context, state) {
-              final id = state.pathParameters['vitalId'] ?? '';
-              return VitalsRecordScreen(vitalId: id);
-            },
-          ),
-          GoRoute(
-            path: '/layout/add-lab-result',
-            builder: (context, state) => const LabResultFormScreen(),
-          ),
-          GoRoute(
             path: '/layout/lab-results',
             builder: (context, state) => const LabResultsLandingScreen(),
-          ),
-          GoRoute(
-            path: '/layout/all-lab-results/:patientId',
-            builder: (context, state) {
-              final id = state.pathParameters['patientId'] ?? '';
-              return LabResultsListScreen(patientId: id);
-            },
           ),
           GoRoute(
             path: '/layout/appointments',
@@ -176,31 +202,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const DoctorSchedulesScreen(),
           ),
           GoRoute(
-            path: '/layout/add-schedule',
-            builder: (context, state) => const AddScheduleScreen(),
-          ),
-          GoRoute(
             path: '/layout/chatlist',
             builder: (context, state) => const ConsultationListScreen(),
           ),
           GoRoute(
-            path: '/layout/prescription/:id',
-            builder: (context, state) {
-              final id = state.pathParameters['id'] ?? '';
-              return PrescriptionFormScreen(consultationId: id);
-            },
-          ),
-          GoRoute(
             path: '/layout/case-room-list',
             builder: (context, state) => const CaseRoomListScreen(),
-          ),
-          GoRoute(
-            path: '/layout/case-discussion/:consultationId/:caseId',
-            builder: (context, state) {
-              final consultationId = state.pathParameters['consultationId'] ?? '';
-              final caseId = state.pathParameters['caseId'] ?? '';
-              return CaseRoomChatScreen(consultationId: consultationId, caseId: caseId);
-            },
           ),
           GoRoute(
             path: '/layout/profile',

@@ -145,9 +145,14 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
                   children: [
                     const Text(
                       'Complete Patient Profile',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                        letterSpacing: -0.5,
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     
                     CustomTextField(
                       controller: _codeController,
@@ -168,8 +173,16 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
                     const SizedBox(height: 16),
                     
                     // Gender Dropdown
-                    const Text('Gender', style: TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
+                    const Text(
+                      'Gender',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       value: _selectedGender,
                       decoration: const InputDecoration(hintText: 'Select Gender'),
@@ -181,8 +194,16 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
                     const SizedBox(height: 16),
                     
                     // Blood Type Dropdown
-                    const Text('Blood Type', style: TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
+                    const Text(
+                      'Blood Type',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       value: _selectedBloodType,
                       decoration: const InputDecoration(hintText: 'Select Blood Type'),
@@ -276,8 +297,16 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
                     const SizedBox(height: 24),
                     
                     // Assign Doctor
-                    const Text('Primary Care Physician *', style: TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
+                    const Text(
+                      'Primary Care Physician *',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       value: _selectedDoctorId,
                       decoration: const InputDecoration(hintText: 'Select Doctor'),

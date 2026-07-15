@@ -52,20 +52,24 @@ class _LabResultsLandingScreenState
     final isDoctor = user.role.trim().toUpperCase() == 'DOCTOR';
 
     if (!isDoctor) {
-      // Patient: Load results directly for their own patientId
-      return LabResultsListScreen(patientId: user.patientId ?? '');
+      // Patient: Load results directly for their own patientId.
+      // This route lives inside ShellRoute, so LayoutWrapper already
+      // renders the "MedConsult" AppBar + drawer — no nested appbar,
+      // no back arrow needed here.
+      return LabResultsListScreen(
+        patientId: user.patientId ?? '',
+        showBackButton: false,
+        showAppBar: false,
+      );
     }
 
-    // Doctor: Show list of linked patients to view their lab results
+    // Doctor: Show list of linked patients to view their lab results.
+    // No own AppBar here either — ShellRoute/LayoutWrapper already
+    // renders the "MedConsult" AppBar + drawer.
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Patient Lab Diagnostics'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_chart_rounded, color: AppColors.primary),
-            onPressed: () => context.push('/layout/add-lab-result'),
-          ),
-        ],
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/layout/add-lab-result'),
+        child: const Icon(Icons.add_chart_rounded),
       ),
       body: patientState.isLoading
           ? const LoadingWidget(message: 'Loading Doctor Directory...')

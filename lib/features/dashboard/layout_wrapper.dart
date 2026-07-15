@@ -172,36 +172,61 @@ class LayoutWrapper extends ConsumerWidget {
       drawer: Drawer(
         child: Column(
           children: [
-            UserAccountsDrawerHeader(
-              decoration: const BoxDecoration(color: AppColors.primary),
-              accountName: Text(
-                user?.fullName ?? 'Patient Name',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.primary, AppColors.primaryDark],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
               ),
-              accountEmail: Text(user?.email ?? 'patient@example.com'),
-              currentAccountPicture: Builder(
-                builder: (context) {
-                  final photoUrl = resolveProfilePhotoUrl(user?.profilePhoto);
-                  return CircleAvatar(
-                    backgroundColor: Colors.white,
-                    backgroundImage: photoUrl != null
-                        ? NetworkImage(photoUrl)
-                        : null,
-                    onBackgroundImageError: photoUrl != null
-                        ? (exception, stackTrace) {}
-                        : null,
-                    child: photoUrl == null
-                        ? Text(
-                            _getInitials(user?.fullName ?? 'P'),
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 24,
-                            ),
-                          )
-                        : null,
-                  );
-                },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Builder(
+                    builder: (context) {
+                      final photoUrl = resolveProfilePhotoUrl(
+                        user?.profilePhoto,
+                      );
+                      return CircleAvatar(
+                        radius: 36,
+                        backgroundColor: Colors.white,
+                        backgroundImage: photoUrl != null
+                            ? NetworkImage(photoUrl)
+                            : null,
+                        child: photoUrl == null
+                            ? Text(
+                                _getInitials(user?.fullName ?? 'P'),
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 24,
+                                ),
+                              )
+                            : null,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    user?.fullName ?? 'Patient Name',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    user?.email ?? 'patient@example.com',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.85),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -256,9 +281,7 @@ class LayoutWrapper extends ConsumerWidget {
                     context,
                     'Lab Result',
                     Icons.assignment_turned_in_outlined,
-                    isDoctor
-                        ? '/layout/lab-results'
-                        : '/layout/all-lab-results/${user?.patientId ?? "0"}',
+                    '/layout/lab-results',
                     svg: _labsSvg,
                   ),
 
@@ -368,27 +391,71 @@ class LayoutWrapper extends ConsumerWidget {
           ];
 
     final currentRoute = GoRouterState.of(context).uri.toString();
-    final currentIndex = items.indexWhere((i) => i.route == currentRoute);
+    int currentIndex = items.indexWhere((i) => i.route == currentRoute);
+    if (currentIndex == -1) {
+      if (currentRoute.startsWith('/layout/chat')) {
+        currentIndex = items.indexWhere((i) => i.route == '/layout/chatlist');
+      }
+    }
 
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      currentIndex: currentIndex == -1 ? 0 : currentIndex,
-      selectedItemColor: AppColors.primary,
-      unselectedItemColor: AppColors.textSecondary,
-      onTap: (index) {
-        final route = items[index].route;
-        if (route != currentRoute) context.go(route);
-      },
-      items: items
-          .map(
-            (i) => BottomNavigationBarItem(
-              icon: i.svg != null
-                  ? SvgPicture.string(i.svg!, width: 24, height: 24)
-                  : Icon(i.icon),
-              label: i.label,
-            ),
-          )
-          .toList(),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: const Border(
+          top: BorderSide(color: AppColors.border, width: 1),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: currentIndex == -1 ? 0 : currentIndex,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.textSecondary,
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        selectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+        onTap: (index) {
+          final route = items[index].route;
+          if (route != currentRoute) context.go(route);
+        },
+        items: items
+            .map(
+              (i) => BottomNavigationBarItem(
+                icon: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: i.svg != null
+                      ? SvgPicture.string(
+                          i.svg!,
+                          width: 22,
+                          height: 22,
+                          colorFilter: ColorFilter.mode(
+                            currentIndex != -1 &&
+                                    items[currentIndex].route == i.route
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                            BlendMode.srcIn,
+                          ),
+                        )
+                      : Icon(i.icon, size: 22),
+                ),
+                label: i.label,
+              ),
+            )
+            .toList(),
+      ),
     );
   }
 

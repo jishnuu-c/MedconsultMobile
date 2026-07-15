@@ -110,8 +110,20 @@ class _PrescriptionFormScreenState extends ConsumerState<PrescriptionFormScreen>
               ...List.generate(_medicines.length, (index) {
                 final row = _medicines[index];
 
-                return Card(
+                return Container(
                   margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border, width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.textPrimary.withOpacity(0.02),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(

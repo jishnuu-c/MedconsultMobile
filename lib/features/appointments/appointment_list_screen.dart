@@ -136,180 +136,190 @@ class _AppointmentListScreenState extends ConsumerState<AppointmentListScreen> {
                 : 'N/A';
 
             return Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Appointment Details',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildDetailRow('Patient', patientName),
-                  _buildDetailRow('Doctor', 'Dr. $doctorName'),
-                  _buildDetailRow('Type', type),
-                  _buildDetailRow('Status', status),
-                  _buildDetailRow('Date', timeStr),
-                  _buildDetailRow('Location', details['location'] ?? 'Virtual'),
-                  _buildDetailRow('Duration', '${duration ?? '-'} mins'),
-                  _buildDetailRow('Notes', notes),
-                  if (details['cancelReason'] != null)
-                    _buildDetailRow('Cancel Reason', details['cancelReason']),
-
-                  // Priority — editable dropdown, doctor-only (matches Angular's
-                  // <select [(ngModel)]="priority"> shown only when role === 'DOCTOR')
-                  if (isDoctor) ...[
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Priority',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    DropdownButtonFormField<String>(
-                      value: currentPriority,
-                      items: ['NORMAL', 'URGENT', 'CRITICAL'].map((p) {
-                        return DropdownMenuItem(value: p, child: Text(p));
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null)
-                          setModalState(() => currentPriority = val);
-                      },
-                    ),
-                  ] else
-                    _buildDetailRow('Priority', currentPriority),
-
-                  const SizedBox(height: 20),
-
-                  if (status != 'COMPLETED' && status != 'CANCELLED') ...[
-                    // Status-transition actions (Confirm / Complete / No Show)
-                    // remain doctor-only, matching Angular's
-                    // *ngIf="role === 'DOCTOR' && ...".
-                    if (isDoctor) ...[
-                      Row(
-                        children: [
-                          if (status == 'SCHEDULED')
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () async {
-                                  final ok = await ref
-                                      .read(appointmentProvider.notifier)
-                                      .updateStatus(
-                                        appointmentId,
-                                        'CONFIRMED',
-                                        currentPriority,
-                                      );
-                                  if (ok && mounted) Navigator.pop(context);
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.success,
-                                ),
-                                child: const Text('Confirm'),
-                              ),
-                            ),
-                          if (status == 'CONFIRMED') ...[
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () async {
-                                  final ok = await ref
-                                      .read(appointmentProvider.notifier)
-                                      .updateStatus(
-                                        appointmentId,
-                                        'COMPLETED',
-                                        currentPriority,
-                                      );
-                                  if (ok && mounted) Navigator.pop(context);
-                                },
-                                child: const Text('Complete'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () async {
-                                  final ok = await ref
-                                      .read(appointmentProvider.notifier)
-                                      .updateStatus(
-                                        appointmentId,
-                                        'NO_SHOW',
-                                        currentPriority,
-                                      );
-                                  if (ok && mounted) Navigator.pop(context);
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.error,
-                                ),
-                                child: const Text('No Show'),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    // Cancel + Chat are available to any role while the
-                    // appointment is still active (matches Angular's
-                    // Cancel button, which has no role restriction).
+              padding: EdgeInsets.fromLTRB(
+                24,
+                24,
+                24,
+                MediaQuery.of(context).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              _showCancelDialog(appointmentId);
-                            },
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.error,
-                            ),
-                            child: const Text('Cancel Visit'),
+                        const Text(
+                          'Appointment Details',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              final consultationId =
-                                  details['consultationId']?.toString() ??
-                                  appointmentId;
-                              context.push('/layout/chat/$consultationId');
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.info,
-                            ),
-                            child: const Text('Consult Chat'),
-                          ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(context),
                         ),
                       ],
                     ),
-                  ] else ...[
-                    CustomButton(
-                      text: 'Enter Chat Room',
-                      onPressed: () {
-                        Navigator.pop(context);
-                        final consultationId =
-                            details['consultationId']?.toString() ??
-                            appointmentId;
-                        context.push('/layout/chat/$consultationId');
-                      },
+                    const SizedBox(height: 16),
+                    _buildDetailRow('Patient', patientName),
+                    _buildDetailRow('Doctor', 'Dr. $doctorName'),
+                    _buildDetailRow('Type', type),
+                    _buildDetailRow('Status', status),
+                    _buildDetailRow('Date', timeStr),
+                    _buildDetailRow(
+                      'Location',
+                      details['location'] ?? 'Virtual',
                     ),
+                    _buildDetailRow('Duration', '${duration ?? '-'} mins'),
+                    _buildDetailRow('Notes', notes),
+                    if (details['cancelReason'] != null)
+                      _buildDetailRow('Cancel Reason', details['cancelReason']),
+
+                    // Priority — editable dropdown, doctor-only (matches Angular's
+                    // <select [(ngModel)]="priority"> shown only when role === 'DOCTOR')
+                    if (isDoctor) ...[
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Priority',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        value: currentPriority,
+                        items: ['NORMAL', 'URGENT', 'CRITICAL'].map((p) {
+                          return DropdownMenuItem(value: p, child: Text(p));
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null)
+                            setModalState(() => currentPriority = val);
+                        },
+                      ),
+                    ] else
+                      _buildDetailRow('Priority', currentPriority),
+
+                    const SizedBox(height: 20),
+
+                    if (status != 'COMPLETED' && status != 'CANCELLED') ...[
+                      // Status-transition actions (Confirm / Complete / No Show)
+                      // remain doctor-only, matching Angular's
+                      // *ngIf="role === 'DOCTOR' && ...".
+                      if (isDoctor) ...[
+                        Row(
+                          children: [
+                            if (status == 'SCHEDULED')
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () async {
+                                    final ok = await ref
+                                        .read(appointmentProvider.notifier)
+                                        .updateStatus(
+                                          appointmentId,
+                                          'CONFIRMED',
+                                          currentPriority,
+                                        );
+                                    if (ok && mounted) Navigator.pop(context);
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.success,
+                                  ),
+                                  child: const Text('Confirm'),
+                                ),
+                              ),
+                            if (status == 'CONFIRMED') ...[
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    final ok = await ref
+                                        .read(appointmentProvider.notifier)
+                                        .updateStatus(
+                                          appointmentId,
+                                          'COMPLETED',
+                                          currentPriority,
+                                        );
+                                    if (ok && mounted) Navigator.pop(context);
+                                  },
+                                  child: const Text('Complete'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () async {
+                                    final ok = await ref
+                                        .read(appointmentProvider.notifier)
+                                        .updateStatus(
+                                          appointmentId,
+                                          'NO_SHOW',
+                                          currentPriority,
+                                        );
+                                    if (ok && mounted) Navigator.pop(context);
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.error,
+                                  ),
+                                  child: const Text('No Show'),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      // Cancel + Chat are available to any role while the
+                      // appointment is still active (matches Angular's
+                      // Cancel button, which has no role restriction).
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                _showCancelDialog(appointmentId);
+                              },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.error,
+                              ),
+                              child: const Text('Cancel Visit'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                final consultationId =
+                                    details['consultationId']?.toString() ??
+                                    appointmentId;
+                                context.push('/layout/chat/$consultationId');
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.info,
+                              ),
+                              child: const Text('Consult Chat'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ] else ...[
+                      CustomButton(
+                        text: 'Enter Chat Room',
+                        onPressed: () {
+                          Navigator.pop(context);
+                          final consultationId =
+                              details['consultationId']?.toString() ??
+                              appointmentId;
+                          context.push('/layout/chat/$consultationId');
+                        },
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             );
           },
@@ -409,9 +419,21 @@ class _AppointmentListScreenState extends ConsumerState<AppointmentListScreen> {
     final state = ref.watch(appointmentProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Consultations')),
       body: Column(
         children: [
+          // Title (replaces the old AppBar) — this screen stays inside
+          // the ShellRoute for bottom-nav; MedConsult AppBar already
+          // shows above from LayoutWrapper.
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'My Consultations',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
           // Statistics Stats Bar
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -480,15 +502,21 @@ class _AppointmentListScreenState extends ConsumerState<AppointmentListScreen> {
                                     decoration: BoxDecoration(
                                       color: isSelected
                                           ? AppColors.primary
-                                          : Colors.grey[200],
+                                          : AppColors.surface,
                                       borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? AppColors.primary
+                                            : AppColors.border,
+                                        width: 1,
+                                      ),
                                     ),
                                     child: Text(
                                       label,
                                       style: TextStyle(
                                         color: isSelected
                                             ? Colors.white
-                                            : AppColors.textPrimary,
+                                            : AppColors.textSecondary,
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -531,25 +559,52 @@ class _AppointmentListScreenState extends ConsumerState<AppointmentListScreen> {
                           ? DateFormat('hh:mm a • MMM d').format(date)
                           : 'N/A';
 
-                      return Card(
+                      return Container(
                         margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.border, width: 1),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.textPrimary.withOpacity(0.02),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
                         child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
                           onTap: () => _showAppointmentDetailsBottomSheet(appt),
                           title: Text(
                             patientName,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
-                          subtitle: Text(
-                            '${appt['appointmentType'] ?? "General"} • $timeStr',
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              '${appt['appointmentType'] ?? "General"} • $timeStr',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
                           ),
                           trailing: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                              horizontal: 10,
+                              vertical: 6,
                             ),
                             decoration: BoxDecoration(
                               color: _getStatusColor(status).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               status,

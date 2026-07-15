@@ -138,9 +138,22 @@ class _MedicationAdherenceScreenState extends ConsumerState<MedicationAdherenceS
                     final duration = p.durationDays != null && p.durationDays!.isNotEmpty ? '${p.durationDays} days' : 'As needed';
                     final refills = p.refillsAllowed > 0 ? '${p.refillsAllowed} Refills' : 'No refills';
 
-                    return Card(
+                    return Container(
                       margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.border, width: 1),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.textPrimary.withOpacity(0.02),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
                       child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         onTap: () => _showAdherenceOptionsDialog(p, patientId),
                         leading: Container(
                           padding: const EdgeInsets.all(10),
@@ -150,10 +163,26 @@ class _MedicationAdherenceScreenState extends ConsumerState<MedicationAdherenceS
                           ),
                           child: const Icon(Icons.vaccines_rounded, color: AppColors.primary),
                         ),
-                        title: Text(p.medicationName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text('Dosage: ${p.dosage} (${p.frequency})\nDuration: $duration • Refills: $refills'),
+                        title: Text(
+                          p.medicationName,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                            fontSize: 15,
+                          ),
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            'Dosage: ${p.dosage} (${p.frequency})\nDuration: $duration • Refills: $refills',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                         isThreeLine: true,
-                        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textSecondary),
                       ),
                     );
                   },

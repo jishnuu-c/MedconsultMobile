@@ -58,76 +58,78 @@ class _HomeDoctorScreenState extends ConsumerState<HomeDoctorScreen> {
             24,
             MediaQuery.of(context).viewInsets.bottom + 24,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      patient.fullName,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        patient.fullName,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildDetailRow('Patient Code', patient.patientCode ?? 'N/A'),
-              _buildDetailRow('Date of Birth', dob),
-              _buildDetailRow('Gender', gender),
-              _buildDetailRow('Blood Type', bloodType),
-              _buildDetailRow('Allergies', allergies),
-              _buildDetailRow('Chronic Conditions', conditions),
-              _buildDetailRow(
-                'Insurance Policy',
-                patient.insurancePolicyNo ?? 'N/A',
-              ),
-              _buildDetailRow(
-                'Emergency Contact',
-                '${patient.emergencyContactName ?? "N/A"} (${patient.emergencyContactPhone ?? "N/A"})',
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        context.push(
-                          '/layout/all-lab-results/${patient.patientId}',
-                        );
-                      },
-                      child: const Text('View Lab Results'),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        // Redirect to patient vitals history
-                        context.push(
-                          '/layout/show-vitals',
-                        ); // placeholder for history
-                      },
-                      child: const Text('Vitals Log'),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildDetailRow('Patient Code', patient.patientCode ?? 'N/A'),
+                _buildDetailRow('Date of Birth', dob),
+                _buildDetailRow('Gender', gender),
+                _buildDetailRow('Blood Type', bloodType),
+                _buildDetailRow('Allergies', allergies),
+                _buildDetailRow('Chronic Conditions', conditions),
+                _buildDetailRow(
+                  'Insurance Policy',
+                  patient.insurancePolicyNo ?? 'N/A',
+                ),
+                _buildDetailRow(
+                  'Emergency Contact',
+                  '${patient.emergencyContactName ?? "N/A"} (${patient.emergencyContactPhone ?? "N/A"})',
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          context.push(
+                            '/layout/all-lab-results/${patient.patientId}',
+                          );
+                        },
+                        child: const Text('View Lab Results'),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          // Redirect to patient vitals history
+                          context.push(
+                            '/layout/show-vitals',
+                          ); // placeholder for history
+                        },
+                        child: const Text('Vitals Log'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -155,132 +157,139 @@ class _HomeDoctorScreenState extends ConsumerState<HomeDoctorScreen> {
                 : 'N/A';
 
             return Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Appointment Details',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
+              padding: EdgeInsets.fromLTRB(
+                24,
+                24,
+                24,
+                MediaQuery.of(context).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Appointment Details',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildDetailRow('Patient', patientName),
-                  _buildDetailRow('Type', type),
-                  _buildDetailRow('Scheduled Time', timeStr),
-                  _buildDetailRow('Notes/Reason', notes),
-                  const SizedBox(height: 16),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDetailRow('Patient', patientName),
+                    _buildDetailRow('Type', type),
+                    _buildDetailRow('Scheduled Time', timeStr),
+                    _buildDetailRow('Notes/Reason', notes),
+                    const SizedBox(height: 16),
 
-                  const Text(
-                    'Set Priority',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  DropdownButtonFormField<String>(
-                    value: _selectedPriority,
-                    items: ['NORMAL', 'HIGH', 'URGENT', 'CRITICAL'].map((p) {
-                      return DropdownMenuItem(value: p, child: Text(p));
-                    }).toList(),
-                    onChanged: (val) {
-                      setModalState(() => _selectedPriority = val!);
-                      setState(() {});
-                    },
-                  ),
-                  const SizedBox(height: 20),
+                    const Text(
+                      'Set Priority',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<String>(
+                      value: _selectedPriority,
+                      items: ['NORMAL', 'HIGH', 'URGENT', 'CRITICAL'].map((p) {
+                        return DropdownMenuItem(value: p, child: Text(p));
+                      }).toList(),
+                      onChanged: (val) {
+                        setModalState(() => _selectedPriority = val!);
+                        setState(() {});
+                      },
+                    ),
+                    const SizedBox(height: 20),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            final notifier = ref.read(
-                              appointmentProvider.notifier,
-                            );
-                            await notifier.updateStatus(
-                              appt['appointmentId'].toString(),
-                              'CONFIRMED',
-                              _selectedPriority,
-                            );
-                            if (mounted) Navigator.pop(context);
-                          },
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.success,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () async {
+                              final notifier = ref.read(
+                                appointmentProvider.notifier,
+                              );
+                              await notifier.updateStatus(
+                                appt['appointmentId'].toString(),
+                                'CONFIRMED',
+                                _selectedPriority,
+                              );
+                              if (mounted) Navigator.pop(context);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.success,
+                            ),
+                            child: const Text('Confirm'),
                           ),
-                          child: const Text('Confirm'),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            final notifier = ref.read(
-                              appointmentProvider.notifier,
-                            );
-                            await notifier.updateStatus(
-                              appt['appointmentId'].toString(),
-                              'COMPLETED',
-                              _selectedPriority,
-                            );
-                            if (mounted) Navigator.pop(context);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              final notifier = ref.read(
+                                appointmentProvider.notifier,
+                              );
+                              await notifier.updateStatus(
+                                appt['appointmentId'].toString(),
+                                'COMPLETED',
+                                _selectedPriority,
+                              );
+                              if (mounted) Navigator.pop(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                            ),
+                            child: const Text('Complete'),
                           ),
-                          child: const Text('Complete'),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            _showCancelReasonDialog(
-                              appt['appointmentId'].toString(),
-                            );
-                          },
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.error,
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              _showCancelReasonDialog(
+                                appt['appointmentId'].toString(),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.error,
+                            ),
+                            child: const Text('Cancel Appointment'),
                           ),
-                          child: const Text('Cancel Appointment'),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            final consultationId =
-                                appt['consultationId']?.toString() ??
-                                appt['appointmentId']?.toString();
-                            if (consultationId != null) {
-                              context.push('/layout/chat/$consultationId');
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.info,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              final consultationId =
+                                  appt['consultationId']?.toString() ??
+                                  appt['appointmentId']?.toString();
+                              if (consultationId != null) {
+                                context.push('/layout/chat/$consultationId');
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.info,
+                            ),
+                            child: const Text('Enter Chat'),
                           ),
-                          child: const Text('Enter Chat'),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             );
           },
@@ -435,7 +444,7 @@ class _HomeDoctorScreenState extends ConsumerState<HomeDoctorScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 0.95,
+                childAspectRatio: 0.8,
                 children: [
                   _buildStatCard(
                     'Patients',
@@ -621,14 +630,33 @@ class _HomeDoctorScreenState extends ConsumerState<HomeDoctorScreen> {
   }
 
   Widget _buildStatCard(String label, String value, IconData icon) {
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(12.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: AppColors.primary, size: 22),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: AppColors.primary, size: 18),
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -640,12 +668,14 @@ class _HomeDoctorScreenState extends ConsumerState<HomeDoctorScreen> {
                     color: AppColors.textPrimary,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 11,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.textSecondary,
                   ),
                 ),

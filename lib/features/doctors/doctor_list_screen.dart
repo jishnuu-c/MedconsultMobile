@@ -42,21 +42,33 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Doctors Directory'),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.person_add_alt_1_rounded,
-              color: AppColors.primary,
-            ),
-            tooltip: 'Register Doctor Profile',
-            onPressed: () => context.push('/dr-register'),
-          ),
-        ],
-      ),
       body: Column(
         children: [
+          // Header (replaces the old AppBar) — this screen stays inside
+          // the ShellRoute for bottom-nav, so the MedConsult AppBar from
+          // LayoutWrapper already shows above. Keep just the title + the
+          // "Register Doctor" action here instead of a second AppBar.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Doctors Directory',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.person_add_alt_1_rounded,
+                    color: AppColors.primary,
+                  ),
+                  tooltip: 'Register Doctor Profile',
+                  onPressed: () => context.push('/dr-register'),
+                ),
+              ],
+            ),
+          ),
           // Search Bar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -102,10 +114,22 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                       final bio =
                           doc.bio ?? 'Professional medical consultations.';
 
-                      return Card(
+                      return Container(
                         margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.border, width: 1),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.textPrimary.withOpacity(0.02),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(20),
                           onTap: () =>
                               context.push('/layout/drprofile/${doc.id}'),
                           child: Padding(
@@ -155,7 +179,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                                           color: AppColors.textPrimary,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
+                                      const SizedBox(height: 6),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 8,
@@ -163,10 +187,10 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: AppColors.primary.withOpacity(
-                                            0.1,
+                                            0.08,
                                           ),
                                           borderRadius: BorderRadius.circular(
-                                            6,
+                                            8,
                                           ),
                                         ),
                                         child: Text(
@@ -178,7 +202,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 6),
+                                      const SizedBox(height: 8),
                                       Text(
                                         bio,
                                         maxLines: 2,
